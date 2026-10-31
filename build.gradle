@@ -1,15 +1,12 @@
 plugins {
     id 'java'
+    id 'java-library'
 }
 
 group = 'org.nrr.nk'
 version = '1.0.1'
 
 java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
-    }
-
     withJavadocJar()
     withSourcesJar()
 }
@@ -19,20 +16,29 @@ repositories {
 }
 
 dependencies {
-    implementation platform(libs.lwjgl.bom)
-    implementation (libs.lwjgl.nuklear)
-    implementation (libs.lwjgl.nuklear.native)
+    api(libs.lwjgl.nuklear)
+    api(libs.lwjgl.stb)
 
-    implementation (libs.lwjgl.stb)
-    implementation (libs.lwjgl.stb.native)
-
+    runtimeOnly(variantOf(libs.lwjgl.nuklear){ classifier('natives-windows') })
+    runtimeOnly(variantOf(libs.lwjgl.nuklear){ classifier('natives-windows-arm64') })
+    runtimeOnly(variantOf(libs.lwjgl.nuklear){ classifier('natives-linux') })
+    runtimeOnly(variantOf(libs.lwjgl.nuklear){ classifier('natives-linux-arm64') })
+    runtimeOnly(variantOf(libs.lwjgl.nuklear){ classifier('natives-macos') })
+    runtimeOnly(variantOf(libs.lwjgl.nuklear){ classifier('natives-macos-arm64') })
+    
+    runtimeOnly(variantOf(libs.lwjgl.stb){ classifier('natives-windows') })
+    runtimeOnly(variantOf(libs.lwjgl.stb){ classifier('natives-windows-arm64') })
+    runtimeOnly(variantOf(libs.lwjgl.stb){ classifier('natives-linux') })
+    runtimeOnly(variantOf(libs.lwjgl.stb){ classifier('natives-linux-arm64') })
+    runtimeOnly(variantOf(libs.lwjgl.stb){ classifier('natives-macos') })
+    runtimeOnly(variantOf(libs.lwjgl.stb){ classifier('natives-macos-arm64') })
+    
     implementation(libs.jme3.core)
     implementation(libs.jme3.effects)
     implementation(libs.jme3.lwjgl3)
     runtimeOnly(libs.jme3.plugins)
 
     testImplementation(libs.jme3.desktop)
-    testImplementation(libs.jme3.awt.dialogs)
 }
 
 tasks.withType(JavaCompile).configureEach {
