@@ -69,4 +69,8 @@ public final class NkLayout {
      * @return the value
      */
     public int BUFFER_INITIAL_SIZE() { return bufferInitialSize; }
+    
+    public NkLayoutMemory build() {
+        return new NkLayoutMemory(this);
+    }
 }
