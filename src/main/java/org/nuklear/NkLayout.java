@@ -47,6 +47,10 @@ public final class NkLayout {
      * @see Nuklear#nk_buffer_init(NkBuffer, NkAllocator, long)
      */
     private int bufferInitialSize = 4 * 1024;
+    
+    private int maxVertexBuffer = 512 * 1024;
+    
+    private int maxElementBuffer = 128 * 1024;
 
     /**
      * Create a new object of the {@link NkLayout} class to set configuration values.
@@ -69,6 +73,10 @@ public final class NkLayout {
      * @return the value
      */
     public int BUFFER_INITIAL_SIZE() { return bufferInitialSize; }
+    
+    public int MAX_VERTEX_BUFFER() { return maxVertexBuffer; }
+    
+    public int MAX_ELEMENT_BUFFER() { return maxElementBuffer; }
     
     public NkLayoutMemory build() {
         return new NkLayoutMemory(this);

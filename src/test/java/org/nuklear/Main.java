@@ -1,11 +1,30 @@
 package org.nuklear;
 
-public class Main {
+import com.jme3.app.SimpleApplication;
+import com.jme3.system.AppSettings;
+
+public class Main extends SimpleApplication {
     
     public static void main(String[] args) {
-        NkLayout layout = NkLayout.builder()
-                .BUFFER_INITIAL_SIZE(1024 * 4);
+        Main app = new Main();
         
-        System.out.println(layout.BUFFER_INITIAL_SIZE());
+        AppSettings settings = new AppSettings(true);
+        settings.setResolution(1024, 756);
+        
+        app.setSettings(settings);
+        app.start();
     }
+
+    @Override
+    public void simpleInitApp() {
+        flyCam.setEnabled(false);
+        
+        
+        NkLayoutMemory layout = NkLayout.builder()
+                .BUFFER_INITIAL_SIZE(1024 * 4)
+                .build();
+        
+        viewPort.addProcessor(new NkDisplay(layout, assetManager, inputManager));
+    }
+    
 }

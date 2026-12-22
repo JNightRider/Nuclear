@@ -30,9 +30,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 package org.nuklear;
 
-import org.lwjgl.nuklear.*;
-import static org.lwjgl.nuklear.Nuklear.*;
+import com.jme3.util.BufferUtils;
 
+import java.nio.*;
+
+import org.lwjgl.nuklear.*;
+
+import static org.lwjgl.nuklear.Nuklear.*;
 import static org.lwjgl.system.MemoryUtil.*;
 
 /**
@@ -46,6 +50,9 @@ public final class NkLayoutMemory implements NkDestroy {
     private final NkAllocator allocator;
 
     private final NkDrawVertexLayoutElement.Buffer vertexLayout;
+    
+    private ByteBuffer vertices;    
+    private ByteBuffer elements;
 
     NkLayoutMemory(NkLayout layout) {
         this.layout = layout;
@@ -67,9 +74,33 @@ public final class NkLayoutMemory implements NkDestroy {
 
     public NkLayout LAYOUT() { return layout; }
 
+    public ByteBuffer vertices() {
+        vertices = check(vertices, layout.MAX_VERTEX_BUFFER());
+        return vertices;
+    }
+
+    public ByteBuffer elements() {
+        elements = check(elements, layout.MAX_ELEMENT_BUFFER());
+        return elements;
+    }
+    
+    private static ByteBuffer check(ByteBuffer value, int maxSize) {
+        if (value == null) {
+            return BufferUtils.createByteBuffer(maxSize);
+        }
+        if (value.limit() != maxSize) {
+            BufferUtils.destroyDirectBuffer(value);
+            return BufferUtils.createByteBuffer(maxSize);
+        }
+        return value;
+    }
+
     @Override
     public void free() {
         allocator.close();
         vertexLayout.close();
+
+        BufferUtils.destroyDirectBuffer(vertices); vertices = null;
+        BufferUtils.destroyDirectBuffer(elements); elements = null;
     }
 }
