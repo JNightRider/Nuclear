@@ -31,6 +31,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 package org.nuklear;
 
 import com.jme3.scene.Mesh;
+import com.jme3.scene.VertexBuffer;
 
 /**
  *
@@ -38,6 +39,31 @@ import com.jme3.scene.Mesh;
  */
 public class NkMesh extends Mesh {
 
-    public NkMesh() {
+    public static final int SIZEOF;
+
+    public static final int
+            POSITION,
+            UV,
+            COLOR;
+
+    static {
+        POSITION = Float.BYTES * 2; // float[2]
+        UV       = Float.BYTES + 2; // float[2]
+        COLOR    = Float.BYTES * 4; // float[4]
+
+        SIZEOF = POSITION + UV + COLOR;
+    }
+
+    private NkLayoutMemory memory;
+    
+    public NkMesh(NkLayoutMemory memory) {
+        this.memory = memory;
+        NkMesh.this.updateGeometry();
+    }
+    
+    public void updateGeometry() {        
+        setBuffer(VertexBuffer.Type.Position, 2, new float[] {0, 0});
+        setBuffer(VertexBuffer.Type.TexCoord, 2, new float[] {0, 0});
+        setBuffer(VertexBuffer.Type.Color, 4, new float[] {0, 0, 0, 0});
     }
 }

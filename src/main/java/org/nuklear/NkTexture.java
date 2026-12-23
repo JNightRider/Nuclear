@@ -30,33 +30,67 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 package org.nuklear;
 
-import com.jme3.texture.Image;
-import com.jme3.texture.Texture;
-import com.jme3.util.BufferUtils;
-import com.jme3.util.IntMap;
-import java.nio.ByteBuffer;
+import com.jme3.asset.*;
+import com.jme3.texture.*;
+
+import java.util.function.Consumer;
+
+import org.lwjgl.nuklear.*;
 
 /**
  *
  * @author wil
  */
-public final class NkUtils {
-    private static final IntMap<Texture> TEXTURES = new IntMap<>();
-    
-    public static final Texture genTextures(Texture value) {
-        Image image = value.getImage();
-        if (image == null) {
-            throw new NullPointerException();
+public interface NkTexture<T extends Texture> extends Consumer<NkHandle>, NkDestroy {
+
+    @Override
+    public default void accept(NkHandle handle) {
+        if (handle == null) {
+            throw new NullPointerException("NkHandle is null");
         }
-        TEXTURES.put(image.getId(), value);
-        return value;
+        T texture = texture();
+        if (texture == null) {
+            return;
+        }
+        Image image = texture.getImage();
+        if (image != null) {
+            handle.id(image.getId());
+        }
+    }
+
+    T texture();
+    
+    public static NkTexture<Texture> create(Texture texture) {
+        return new Default(texture);
     }
     
-    public static void free(AutoCloseable struct) {
-        if (struct != null) {
-            try {
-                struct.close();
-            } catch (Exception ignore) { }
+    public static NkTexture<Texture> create(String name) {
+        return new Default(NkGlobals.getInstance().getAssetManager(), name);
+    }
+    
+    static final class Default implements NkTexture<Texture> {
+
+        private Texture texture;
+        
+        protected Default(AssetManager assetManager, String name) {
+            this(assetManager.loadTexture(name));
+        }
+
+        protected Default(Texture texture) {
+            this.texture = texture;
+        }
+
+        @Override
+        public Texture texture() {
+            return NkGlobals.getInstance()
+                            .genTextures(texture);
+        }
+
+        @Override
+        public void free() {
+            NkGlobals.getInstance()
+                    .genDeleteTexture(texture);
+            texture = null;
         }
     }
 }

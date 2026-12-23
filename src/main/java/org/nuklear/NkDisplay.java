@@ -31,6 +31,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 package org.nuklear;
 
 import com.jme3.asset.AssetManager;
+import com.jme3.font.BitmapFont;
 import com.jme3.input.InputManager;
 import com.jme3.material.Material;
 import com.jme3.material.RenderState;
@@ -63,7 +64,7 @@ import static org.lwjgl.nuklear.Nuklear.*;
 import static org.lwjgl.system.MemoryStack.*;
 import static org.lwjgl.system.MemoryUtil.*;
 
-import static org.nuklear.NkUtils.*;
+import static org.nuklear.NkGlobals.*;
 
 /**
  *
@@ -72,7 +73,6 @@ import static org.nuklear.NkUtils.*;
  * @since 2.0.0
  */
 public final class NkDisplay implements SceneProcessor {
-    private static final String ANONYMOUS = "NK_ANONYMOUS";
     
     private NkContext context;
     private NkUserFont defaultFont;
@@ -80,6 +80,7 @@ public final class NkDisplay implements SceneProcessor {
     private NkBuffer cmds;
     private NkDrawNullTexture nullTexture;
     
+    private NkBitmapFont font;
     private final NkLayoutMemory layoutMemory;
     
     private Geometry drawable;
@@ -99,19 +100,21 @@ public final class NkDisplay implements SceneProcessor {
 
     @Override
     public void initialize(RenderManager render, ViewPort view) {
+        viewPort = view;
+        renderManager = render;
+        NkGlobals.getInstance().initialize(this);
+
         context = NkContext.create();
         defaultFont = NkUserFont.create();
 
         cmds = NkBuffer.create();
         nullTexture = NkDrawNullTexture.create();
 
-        drawable = new Geometry(ANONYMOUS, new NkMesh());
-        
-        viewPort = view;
-        renderManager = render;
+        drawable = new Geometry(ANONYMOUS, new NkMesh(layoutMemory));
 
         setupWindow();
         setupContext();
+        setStyleFont(assetManager.loadFont("Interface/Fonts/Default.fnt"), 14, 0);
         initialized = true;
     }
 
@@ -128,7 +131,6 @@ public final class NkDisplay implements SceneProcessor {
 
     private void setupContext() {
         nk_buffer_init(cmds, layoutMemory.ALLOCATOR(), layoutMemory.LAYOUT().BUFFER_INITIAL_SIZE());
-
         {
             Material mat = new Material(assetManager, "Common/MatDefs/Misc/Unshaded.j3md");
             mat.setTransparent(true);
@@ -146,7 +148,7 @@ public final class NkDisplay implements SceneProcessor {
             nullTexture2D.setImage(image);
             nullTexture2D.setMagFilter(Texture.MagFilter.Nearest);
             nullTexture2D.setMinFilter(Texture.MinFilter.NearestNoMipMaps);
-            mat.setTexture("ColorMap", genTextures(nullTexture2D));
+            mat.setTexture("ColorMap", getInstance().genTextures(nullTexture2D));
 
             drawable.setMaterial(mat);
             renderManager.preloadScene(drawable);
@@ -158,6 +160,20 @@ public final class NkDisplay implements SceneProcessor {
         }
     }
 
+    public void setStyleFont(BitmapFont bitmapFont, float size) {
+        setStyleFont(bitmapFont, size, 0);
+    }
+    
+    public void setStyleFont(BitmapFont bitmapFont, float size, int page) {
+        if (font != null) {
+            free(font);
+        }
+        font = NkBitmapFont.create(bitmapFont)
+                .size(size)
+                .page(page);
+        nk_style_set_font(context, font.getUserFont());
+    }
+    
     @Override
     public void reshape(ViewPort viewPort, int width, int height) {
         
@@ -170,7 +186,13 @@ public final class NkDisplay implements SceneProcessor {
 
     @Override
     public void preFrame(float tpf) {
-        
+        try (var stack = stackPush()) {
+            if (nk_begin(context, "Show", nk_rect(50, 50, 220, 220, NkRect.malloc(stack)),
+                NK_WINDOW_BORDER|NK_WINDOW_MOVABLE|NK_WINDOW_CLOSABLE)) {
+
+            }
+            nk_end(context);
+        }
     }
 
     @Override
@@ -212,7 +234,7 @@ public final class NkDisplay implements SceneProcessor {
                 continue;
             }
             
-            
+            System.out.println("draw: " + cmd.elem_count());
         }
 
         nk_clear(context);
@@ -238,5 +260,13 @@ public final class NkDisplay implements SceneProcessor {
     @Override
     public void setProfiler(AppProfiler ap) {
     
+    }
+
+    public AssetManager getAssetManager() {
+        return assetManager;
+    }
+
+    public RenderManager getRenderManager() {
+        return renderManager;
     }
 }
