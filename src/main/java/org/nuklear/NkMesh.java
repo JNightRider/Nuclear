@@ -32,26 +32,32 @@ package org.nuklear;
 
 import com.jme3.scene.Mesh;
 import com.jme3.scene.VertexBuffer;
+import com.jme3.util.BufferUtils;
+import java.nio.ByteBuffer;
+import java.nio.FloatBuffer;
+import java.nio.ShortBuffer;
 
 /**
  *
  * @author wil
  */
 public class NkMesh extends Mesh {
-
+    
     public static final int SIZEOF;
 
     public static final int
             POSITION,
-            UV,
+            TEXCOORD,
             COLOR;
 
     static {
-        POSITION = Float.BYTES * 2; // float[2]
-        UV       = Float.BYTES + 2; // float[2]
-        COLOR    = Float.BYTES * 4; // float[4]
+        POSITION = 0;  // offsetof(float[2])
+        TEXCOORD = 8;  // offsetof(float[2])
+        COLOR    = 16; // offsetof(float[4])
 
-        SIZEOF = POSITION + UV + COLOR;
+        SIZEOF =  Float.BYTES * 2 // sizeof(float[2])
+                + Float.BYTES * 2 // sizeof(float[2])
+                + Byte.BYTES * 4; // sizeof(uint8_t[4])
     }
 
     private NkLayoutMemory memory;
@@ -61,9 +67,58 @@ public class NkMesh extends Mesh {
         NkMesh.this.updateGeometry();
     }
     
-    public void updateGeometry() {        
-        setBuffer(VertexBuffer.Type.Position, 2, new float[] {0, 0});
-        setBuffer(VertexBuffer.Type.TexCoord, 2, new float[] {0, 0});
-        setBuffer(VertexBuffer.Type.Color, 4, new float[] {0, 0, 0, 0});
+    public void updateGeometry() {
+        VertexBuffer pos = new VertexBuffer(VertexBuffer.Type.Position);
+        pos.setupData(VertexBuffer.Usage.Dynamic, 2, VertexBuffer.Format.Float, memory.vertices().asFloatBuffer());
+        pos.setStride(SIZEOF);
+        pos.setOffset(POSITION);
+        pos.updateData(null);
+        pos.setNormalized(true);
+        setBuffer(pos);
+        
+        VertexBuffer uv = new VertexBuffer(VertexBuffer.Type.TexCoord);
+        uv.setupData(VertexBuffer.Usage.Dynamic, 2, VertexBuffer.Format.Float, memory.vertices().asFloatBuffer());
+        uv.setStride(SIZEOF);
+        uv.setOffset(TEXCOORD);
+        uv.updateData(null);
+        uv.setNormalized(true);
+        setBuffer(uv);
+        
+        VertexBuffer col = new VertexBuffer(VertexBuffer.Type.Color);
+        col.setupData(VertexBuffer.Usage.Dynamic, 4, VertexBuffer.Format.UnsignedByte, memory.vertices());
+        col.setStride(SIZEOF);
+        col.setOffset(COLOR);
+        col.updateData(null);
+        col.setNormalized(true);
+        setBuffer(col);
+        
+        VertexBuffer index = new VertexBuffer(VertexBuffer.Type.Index);
+        index.setupData(VertexBuffer.Usage.Dynamic, 3, VertexBuffer.Format.UnsignedShort, memory.elements().asShortBuffer());
+        setBuffer(index);
+        
+        VertexBuffer vbo = new VertexBuffer(VertexBuffer.Type.InterleavedData);
+        vbo.setupData(VertexBuffer.Usage.Dynamic, 1, VertexBuffer.Format.UnsignedByte, memory.vertices());
+        setBuffer(vbo);
     }
+    
+    public void updateVertex(int offset, int count) {
+        VertexBuffer vbo = getBuffer(VertexBuffer.Type.InterleavedData);
+        if (vbo.getData() != memory.vertices()) {
+            vbo.updateData(memory.vertices());            
+        }
+        vbo.updateData(vbo.getData());
+        
+        VertexBuffer indx = getBuffer(VertexBuffer.Type.Index);
+        ShortBuffer buffer = (ShortBuffer) indx.getData();
+        buffer.position(offset);
+        buffer.limit(offset +  count);
+        indx.updateData(buffer);
+        
+//        updateBound();
+
+       
+    }
+
+    @Override
+    public void updateCounts() { }
 }

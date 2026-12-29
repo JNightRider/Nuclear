@@ -1,6 +1,7 @@
 package org.nuklear;
 
 import com.jme3.app.SimpleApplication;
+import com.jme3.scene.shape.Line;
 import com.jme3.system.AppSettings;
 
 public class Main extends SimpleApplication {
@@ -18,12 +19,12 @@ public class Main extends SimpleApplication {
     @Override
     public void simpleInitApp() {
         flyCam.setEnabled(false);
+//        flyCam.setMoveSpeed(1000);
         
         
         NkLayoutMemory layout = NkLayout.builder()
                 .BUFFER_INITIAL_SIZE(1024 * 4)
                 .build();
-        
         viewPort.addProcessor(new NkDisplay(layout, assetManager, inputManager));
     }
     

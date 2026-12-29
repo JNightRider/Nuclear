@@ -61,9 +61,9 @@ public final class NkLayoutMemory implements NkDestroy {
                 .mfree((handle, ptr) -> nmemFree(ptr));
 
         this.vertexLayout = NkDrawVertexLayoutElement.create(4)
-                .position(0).attribute(NK_VERTEX_POSITION).format(NK_FORMAT_FLOAT).offset(0)
-                .position(1).attribute(NK_VERTEX_TEXCOORD).format(NK_FORMAT_FLOAT).offset(8)
-                .position(2).attribute(NK_VERTEX_COLOR).format(NK_FORMAT_R8G8B8A8).offset(16)
+                .position(0).attribute(NK_VERTEX_POSITION).format(NK_FORMAT_FLOAT).offset(NkMesh.POSITION)
+                .position(1).attribute(NK_VERTEX_TEXCOORD).format(NK_FORMAT_FLOAT).offset(NkMesh.TEXCOORD)
+                .position(2).attribute(NK_VERTEX_COLOR).format(NK_FORMAT_R8G8B8A8).offset(NkMesh.COLOR)
                 .position(3).attribute(NK_VERTEX_ATTRIBUTE_COUNT).format(NK_FORMAT_COUNT).offset(0)
                 .flip();
     }
