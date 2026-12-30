@@ -54,8 +54,6 @@ public interface NkTexture<T extends Texture> extends Consumer<NkHandle>, NkDest
         }
         Image image = texture.getImage();
         if (image != null) {
-            
-            System.out.println(">> " + image.getId());
             handle.id(image.getId());
         }
     }

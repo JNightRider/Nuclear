@@ -32,10 +32,8 @@ package org.nuklear;
 
 import com.jme3.scene.Mesh;
 import com.jme3.scene.VertexBuffer;
-import com.jme3.util.BufferUtils;
+
 import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.nio.FloatBuffer;
 import java.nio.ShortBuffer;
 
 /**
@@ -43,7 +41,7 @@ import java.nio.ShortBuffer;
  * @author wil
  */
 public class NkMesh extends Mesh {
-    
+
     public static final int SIZEOF;
 
     public static final int
@@ -56,18 +54,18 @@ public class NkMesh extends Mesh {
         TEXCOORD = 8;  // offsetof(float[2])
         COLOR    = 16; // offsetof(float[4])
 
-        SIZEOF =  Float.BYTES * 2 // sizeof(float[2])
+        SIZEOF = Float.BYTES * 2  // sizeof(float[2])
                 + Float.BYTES * 2 // sizeof(float[2])
                 + Byte.BYTES * 4; // sizeof(uint8_t[4])
     }
 
-    private NkLayoutMemory memory;
-    
+    private final NkLayoutMemory memory;
+
     public NkMesh(NkLayoutMemory memory) {
         this.memory = memory;
         NkMesh.this.updateGeometry();
     }
-    
+
     public void updateGeometry() {
         VertexBuffer pos = new VertexBuffer(VertexBuffer.Type.Position);
         pos.setupData(VertexBuffer.Usage.Dynamic, 2, VertexBuffer.Format.Float, memory.vertices().asFloatBuffer());
@@ -76,14 +74,14 @@ public class NkMesh extends Mesh {
         pos.updateData(null);
         pos.setNormalized(true);
         setBuffer(pos);
-        
+
         VertexBuffer uv = new VertexBuffer(VertexBuffer.Type.TexCoord);
         uv.setupData(VertexBuffer.Usage.Dynamic, 2, VertexBuffer.Format.Float, memory.vertices().asFloatBuffer());
         uv.setStride(SIZEOF);
         uv.setOffset(TEXCOORD);
         uv.updateData(null);
         setBuffer(uv);
-        
+
         VertexBuffer col = new VertexBuffer(VertexBuffer.Type.Color);
         col.setupData(VertexBuffer.Usage.Dynamic, 4, VertexBuffer.Format.UnsignedByte, memory.vertices());
         col.setStride(SIZEOF);
@@ -91,30 +89,27 @@ public class NkMesh extends Mesh {
         col.updateData(null);
         col.setNormalized(true);
         setBuffer(col);
-        
+
         VertexBuffer index = new VertexBuffer(VertexBuffer.Type.Index);
         index.setupData(VertexBuffer.Usage.Dynamic, 3, VertexBuffer.Format.UnsignedShort, memory.elements().asShortBuffer());
         setBuffer(index);
-        
+
         VertexBuffer vbo = new VertexBuffer(VertexBuffer.Type.InterleavedData);
         vbo.setupData(VertexBuffer.Usage.Dynamic, 1, VertexBuffer.Format.UnsignedByte, memory.vertices());
         setBuffer(vbo);
     }
-    
+
     public void updateVertex() {
         VertexBuffer vbo = getBuffer(VertexBuffer.Type.InterleavedData);
-        ByteBuffer buffer = (ByteBuffer) vbo.getData();
-        if (buffer != memory.vertices()) {
-            buffer = memory.vertices(); 
-        }
+        ByteBuffer buffer = memory.vertices();
         vbo.updateData(buffer);
     }
-    
+
     public void updateElements(int offset, int count) {
         VertexBuffer indx = getBuffer(VertexBuffer.Type.Index);
         ShortBuffer buffer = memory.elements().asShortBuffer();
         buffer.position(offset);
-        buffer.limit(offset +  count);
+        buffer.limit(offset + count);
         indx.updateData(buffer.slice());
     }
 

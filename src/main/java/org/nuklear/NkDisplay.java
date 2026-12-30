@@ -36,8 +36,6 @@ import com.jme3.font.BitmapFont;
 import com.jme3.input.InputManager;
 import com.jme3.material.Material;
 import com.jme3.material.RenderState;
-import com.jme3.math.Quaternion;
-import com.jme3.math.Vector3f;
 import com.jme3.post.SceneProcessor;
 import com.jme3.profile.AppProfiler;
 import com.jme3.renderer.Camera;
@@ -46,7 +44,6 @@ import com.jme3.renderer.Renderer;
 import com.jme3.renderer.ViewPort;
 import com.jme3.renderer.queue.RenderQueue;
 import com.jme3.scene.Geometry;
-import com.jme3.scene.VertexBuffer;
 import com.jme3.system.AppSettings;
 import com.jme3.texture.FrameBuffer;
 import com.jme3.texture.Image;
@@ -77,9 +74,6 @@ import static org.nuklear.NkGlobals.*;
  * @since 2.0.0
  */
 public final class NkDisplay implements SceneProcessor {
-    public static final float 
-            X_SCALE = 1.0f,
-            Y_SCALE = 1.0f;
     
     private NkContext context;
     private NkUserFont defaultFont;
@@ -88,6 +82,8 @@ public final class NkDisplay implements SceneProcessor {
     private NkDrawNullTexture nullTexture;
     
     private NkBitmapFont font;
+    /** Input manager for nuklear. */
+    private NkInputListener inputSys;
     private final NkLayoutMemory layoutMemory;
     
     private Geometry drawable;
@@ -132,16 +128,22 @@ public final class NkDisplay implements SceneProcessor {
         initialized = true;
     }
 
-
     private void setupWindow() {
         nk_init(context, layoutMemory.ALLOCATOR(), null);
         context.clip()
                 .copy((handle, text, len) -> {
-
+                     System.out.println("copy()");
                 })
                 .paste((handle, edit) -> {
-
+                    System.out.println("paste()");
                 });
+
+        inputSys = new NkInputListener(inputManager);
+        inputManager.addRawInputListener(inputSys);
+
+        inputSys.setContext(context);
+        inputSys.setHeight((int) height);
+        inputSys.reset();
     }
 
     private void setupContext() {
@@ -191,11 +193,12 @@ public final class NkDisplay implements SceneProcessor {
         font = NkBitmapFont.create(bitmapFont)
                 .size(size)
                 .page(page);
-        nk_style_set_font(context, font.updateSize().updatePage().getUserFont());
+        nk_style_set_font(context, font.userFont());
     }
     
     @Override
     public void reshape(ViewPort viewPort, int width, int height) {
+        this.inputSys.setHeight(height);
         this.height = height;
     }
 
@@ -204,65 +207,9 @@ public final class NkDisplay implements SceneProcessor {
         return initialized;
     }
 
-    
-    private static final int EASY = 0;
-    private static final int HARD = 1;
-
-    NkColorf background = NkColorf.create()
-        .r(0.10f)
-        .g(0.18f)
-        .b(0.24f)
-        .a(1.0f);
-
-    private int op = EASY;
-
-    private final IntBuffer compression = org.lwjgl.BufferUtils.createIntBuffer(1).put(0, 20);
-    
     @Override
     public void preFrame(float tpf) {
-        NkContext ctx = context;
-        try (MemoryStack stack = stackPush()) {
-            NkRect rect = NkRect.malloc(stack);
-
-            if (nk_begin(
-                ctx,
-                "Demo",
-                nk_rect(50, 50, 230, 250, rect),
-                NK_WINDOW_BORDER | NK_WINDOW_MOVABLE | NK_WINDOW_SCALABLE | NK_WINDOW_MINIMIZABLE | NK_WINDOW_TITLE
-            )) {
-                nk_layout_row_static(ctx, 30, 80, 1);
-                if (nk_button_label(ctx, "button")) {
-                    System.out.println("button pressed");
-                }
-
-                nk_layout_row_dynamic(ctx, 30, 2);
-                if (nk_option_label(ctx, "easy", op == EASY)) {
-                    op = EASY;
-                }
-                if (nk_option_label(ctx, "hard", op == HARD)) {
-                    op = HARD;
-                }
-
-                nk_layout_row_dynamic(ctx, 25, 1);
-                nk_property_int(ctx, "Compression:", 0, compression, 100, 10, 1);
-
-                nk_layout_row_dynamic(ctx, 20, 1);
-                nk_label(ctx, "background:", NK_TEXT_LEFT);
-                nk_layout_row_dynamic(ctx, 25, 1);
-                if (nk_combo_begin_color(ctx, nk_rgb_cf(background, NkColor.malloc(stack)), NkVec2.malloc(stack).set(nk_widget_width(ctx), 400))) {
-                    nk_layout_row_dynamic(ctx, 120, 1);
-                    nk_color_picker(ctx, background, NK_RGBA);
-                    nk_layout_row_dynamic(ctx, 25, 1);
-                    background
-                        .r(nk_propertyf(ctx, "#R:", 0, background.r(), 1.0f, 0.01f, 0.005f))
-                        .g(nk_propertyf(ctx, "#G:", 0, background.g(), 1.0f, 0.01f, 0.005f))
-                        .b(nk_propertyf(ctx, "#B:", 0, background.b(), 1.0f, 0.01f, 0.005f))
-                        .a(nk_propertyf(ctx, "#A:", 0, background.a(), 1.0f, 0.01f, 0.005f));
-                    nk_combo_end(ctx);
-                }
-            }
-            nk_end(ctx);
-        }
+        
     }
 
     @Override
@@ -279,16 +226,16 @@ public final class NkDisplay implements SceneProcessor {
         try (var stack = stackPush()) {
             // fill convert configuration
             var config = NkConvertConfig.calloc(stack)
-                .vertex_layout(layoutMemory.VERTEX_LAYOUT())
-                .vertex_size(NkMesh.SIZEOF)
-                .vertex_alignment(4)
-                .tex_null(nullTexture)
-                .circle_segment_count(22)
-                .curve_segment_count(22)
-                .arc_segment_count(22)
-                .global_alpha(1.0f)
-                .shape_AA(AA)
-                .line_AA(AA);
+                    .vertex_layout(layoutMemory.VERTEX_LAYOUT())
+                    .vertex_size(NkMesh.SIZEOF)
+                    .vertex_alignment(4)
+                    .tex_null(nullTexture)
+                    .circle_segment_count(22)
+                    .curve_segment_count(22)
+                    .arc_segment_count(22)
+                    .global_alpha(1.0f)
+                    .shape_AA(AA)
+                    .line_AA(AA);
 
             // setup buffers to load vertices and elements
             var vbuf = NkBuffer.malloc(stack);
@@ -298,14 +245,14 @@ public final class NkDisplay implements SceneProcessor {
             nk_buffer_init_fixed(ebuf, layoutMemory.elements()/*, max_element_buffer*/);
             nk_convert(context, cmds, vbuf, ebuf, config);
         }
-        
+
         // convert from command queue into draw list and draw to screen
         NkMesh mesh = (NkMesh) drawable.getMesh();
         mesh.updateVertex();
-        
+
         Material mat = drawable.getMaterial();
         Renderer renderer = renderManager.getRenderer();
-        
+
         int offset = 0;
         for (var cmd = nk__draw_begin(context, cmds); cmd != null; cmd = nk__draw_next(cmd, cmds, context)) {
             if (cmd.elem_count() == 0) {
@@ -315,36 +262,39 @@ public final class NkDisplay implements SceneProcessor {
             mat.setTexture(
                     "ColorMap",
                     NkGlobals.getInstance()
-                                    .findTexture(cmd.texture().id())
+                            .findTexture(cmd.texture().id())
             );
             mesh.updateElements(offset, cmd.elem_count());
             drawable.setMesh(mesh);
             drawable.setMaterial(mat);
-            renderManager.renderGeometry(drawable);
 
             renderer.setClipRect(
-                (int)(cmd.clip_rect().x()),
-                (int)((height - (int)(cmd.clip_rect().y() + cmd.clip_rect().h()))),
-                (int)(cmd.clip_rect().w()),
-                (int)(cmd.clip_rect().h())
+                    (int) (cmd.clip_rect().x()),
+                    (int) ((height - (int) (cmd.clip_rect().y() + cmd.clip_rect().h()))),
+                    (int) (cmd.clip_rect().w()),
+                    (int) (cmd.clip_rect().h())
             );
+            renderManager.renderGeometry(drawable);
 
             offset += cmd.elem_count();
         }
 
         nk_clear(context);
         nk_buffer_clear(cmds);
-        
+
         renderer.clearClipRect();
     }
-    
+
     @Override
     public void postFrame(FrameBuffer fb) {
         
     }
 
     @Override
-    public void cleanup() {        
+    public void cleanup() {
+        inputSys.reset();
+        inputManager.removeRawInputListener(inputSys);
+
         free(context);
         free(defaultFont);
 

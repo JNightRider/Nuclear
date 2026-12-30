@@ -30,6 +30,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 package org.nrr.nk;
 
+import org.nuklear.NkInputListener;
 import com.jme3.asset.AssetManager;
 import com.jme3.input.InputManager;
 import com.jme3.post.SceneProcessor;
