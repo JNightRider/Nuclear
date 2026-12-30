@@ -51,21 +51,17 @@ import com.jme3.texture.Texture;
 import com.jme3.texture.Texture2D;
 import com.jme3.texture.image.ColorSpace;
 import com.jme3.util.BufferUtils;
-import com.jme3.util.IntMap;
 
 import org.lwjgl.nuklear.*;
-import org.lwjgl.system.*;
-
-import org.nrr.nk.system.*;
 
 import java.nio.*;
 import java.util.*;
 
 import static org.lwjgl.nuklear.Nuklear.*;
 import static org.lwjgl.system.MemoryStack.*;
-import static org.lwjgl.system.MemoryUtil.*;
 
 import static org.nuklear.NkGlobals.*;
+import org.nuklear.theme.NkThemeLoader;
 
 /**
  *
@@ -84,10 +80,13 @@ public final class NkDisplay implements SceneProcessor {
     private NkBitmapFont font;
     /** Input manager for nuklear. */
     private NkInputListener inputSys;
+    private NkTheme theme;
     private final NkLayoutMemory layoutMemory;
     
     private Geometry drawable;
     private ViewPort viewPort;
+    
+    private final List<NkDrawable> drawables = new ArrayList<>();
     
     private final AssetManager assetManager;
     private final InputManager inputManager;
@@ -103,6 +102,8 @@ public final class NkDisplay implements SceneProcessor {
         this.assetManager = application.getAssetManager();
         this.inputManager = application.getInputManager();
         this.settings = application.getSettings();
+        this.renderManager = application.getRenderManager();
+        NkGlobals.getInstance().initialize(NkDisplay.this);
     }
 
     @Override
@@ -110,9 +111,6 @@ public final class NkDisplay implements SceneProcessor {
         viewPort = view;
         renderManager = render;
         height = view.getCamera().getHeight();
-        
-        NkGlobals.getInstance()
-                .initialize(this);
 
         context = NkContext.create();
         defaultFont = NkUserFont.create();
@@ -124,8 +122,16 @@ public final class NkDisplay implements SceneProcessor {
 
         setupWindow();
         setupContext();
-        setStyleFont(assetManager.loadFont("Interface/Fonts/Default.fnt"), 14, 0);
         initialized = true;
+
+        if (font == null) {
+            font = NkBitmapFont.create("Interface/Fonts/Default.fnt")
+                    .size(14)
+                    .page(0);
+        }
+        
+        applyStyleFont();
+        applyStyle();
     }
 
     private void setupWindow() {
@@ -182,18 +188,73 @@ public final class NkDisplay implements SceneProcessor {
         }
     }
 
-    public void setStyleFont(BitmapFont bitmapFont, float size) {
-        setStyleFont(bitmapFont, size, 0);
+    public NkDisplay styleFont(BitmapFont bitmapFont, float size) {
+        return styleFont(bitmapFont, size, 0);
+    }
+
+    public NkDisplay styleFont(BitmapFont bitmapFont, float size, int page) {
+        return styleFont(NkBitmapFont.create(bitmapFont)
+                .size(size)
+                .page(page));
+    }
+
+    public NkDisplay styleFont(NkBitmapFont font) {
+        if (this.font != null) {
+            free(this.font);
+        }
+        this.font = font;
+        applyStyleFont();
+        return this;
+    }
+
+    private void applyStyleFont() {
+        if (initialized && font != null) {
+            nk_style_set_font(context, font.userFont());
+        }
     }
     
-    public void setStyleFont(BitmapFont bitmapFont, float size, int page) {
-        if (font != null) {
-            free(font);
+    public NkDisplay style(NkTheme theme) {
+        this.theme = theme;
+        applyStyle();
+        return this;
+    }
+    
+    private void applyStyle() {
+        if (initialized) {
+            if (theme == null || ((theme instanceof NkThemeLoader) && ((NkThemeLoader) theme).isDefault())) {
+                nk_style_default(context);
+            } else {
+                try (var stack = stackPush()) {
+                    nk_style_from_table(context, theme.load(stack));
+                }
+            }
         }
-        font = NkBitmapFont.create(bitmapFont)
-                .size(size)
-                .page(page);
-        nk_style_set_font(context, font.userFont());
+    }
+    
+    public NkDisplay newDrawable(NkDrawable drawable) {
+        if (this.drawables.contains(drawable)) {
+            throw new IllegalStateException("The rendering driver already exists");
+        }
+        this.drawables.add(drawable);
+        return this;
+    }
+    
+    public NkDrawable drawable(int index) {
+        return this.drawables.get(index);
+    }
+    
+    @SuppressWarnings("unchecked")
+    public <T extends NkDrawable> T drawable(Class clazz) {
+        for (var d : this.drawables) {
+            if (clazz.isAssignableFrom(d.getClass())) {
+                return (T) d;
+            }
+        }
+        return null;
+    }
+    
+    public int countDrawables() {
+        return this.drawables.size();
     }
     
     @Override
@@ -209,7 +270,9 @@ public final class NkDisplay implements SceneProcessor {
 
     @Override
     public void preFrame(float tpf) {
-        
+        for (var d : this.drawables) {
+            d.draw(context, this, tpf);
+        }
     }
 
     @Override
@@ -302,6 +365,7 @@ public final class NkDisplay implements SceneProcessor {
         free(nullTexture);
 
         free(layoutMemory);
+        initialized = false;
     }
 
     @Override

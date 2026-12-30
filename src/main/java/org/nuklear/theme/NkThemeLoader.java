@@ -28,40 +28,40 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
-package org.nrr.nk;
+package org.nuklear.theme;
+
+import java.nio.ByteBuffer;
 
 import org.lwjgl.nuklear.NkColor;
 import org.lwjgl.system.MemoryStack;
 
+import org.nuklear.NkTheme;
+
 import static org.lwjgl.nuklear.Nuklear.*;
 
 /**
- * Class that implements the default themes of {@code Nuklear}.
- * 
- * Visit {@code C}: https://github.com/Immediate-Mode-UI/Nuklear/blob/master/demo/common/style.c
- * 
+ *
  * @author wil
- * @version 1.0.0
- * @since 1.0.0
  */
-class NkDefaultThemeHandler implements NkThemeHandler {
-    
-    /** The type of color theme. */
-    private final Theme theme;
-    
-    /**
-     * Constructor of the class <code>NkDefaultThemeHandler</code>.
-     * @param theme theme
-     */
-    NkDefaultThemeHandler(Theme theme) {
-        this.theme = theme;
-    }
+public final class NkThemeLoader implements NkTheme {
 
-    /*(non-Javadoc)
-     */
+    private final NkTheme.Default type;
+
+    public NkThemeLoader(Default type) {
+        this.type = type;
+    }
+ 
+    public boolean isDefault() {
+        return type == Default.THEME_BLACK;
+    }
+    
     @Override
-    public void setupColors(NkColor.Buffer colors, MemoryStack stack) {
-        switch (theme) {
+    public NkColor.Buffer load(MemoryStack stack) {
+        int size = NkColor.SIZEOF * NK_COLOR_COUNT;
+        ByteBuffer buffer = stack.calloc(size);
+        NkColor.Buffer colors = new NkColor.Buffer(buffer);
+        
+        switch (type) {
             case THEME_WHITE -> {
                 colors.put(NK_COLOR_TEXT, nk_rgba(stack, 70, 70, 70, 255));
                 colors.put(NK_COLOR_WINDOW, nk_rgba(stack, 175, 175, 175, 255));
@@ -500,10 +500,10 @@ class NkDefaultThemeHandler implements NkThemeHandler {
             default -> {
             }
         }
+        
+        return colors;
     }
     
-    /*(non-Javadoc)
-     */
     private static NkColor nk_rgba(MemoryStack stack, int r, int g, int b, int a) {
         return NkColor.malloc(stack).set((byte) r, (byte) g, (byte) b, (byte) a);
     }

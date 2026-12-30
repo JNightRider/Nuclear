@@ -43,7 +43,6 @@ import com.jme3.util.NativeObject;
  */
 public final class NkGlobals {
     public static final String ANONYMOUS = "NK_ANONYMOUS";
-    public static final int NK_NULL = -1;
 
     public static NkGlobals getInstance() {
         return NkGlobalsSingletonHolder.INSTANCE;

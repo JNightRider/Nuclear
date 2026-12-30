@@ -28,24 +28,29 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
-package org.nrr.nk;
+package org.nuklear;
 
 import org.lwjgl.nuklear.NkColor;
 import org.lwjgl.system.MemoryStack;
 
+import org.nuklear.theme.NkThemeLoader;
+
 /**
- * Interface responsible for managing a custom or default theme.
- * 
+ *
  * @author wil
- * @version 1.0.0
- * @since 1.0.0
  */
-public interface NkThemeHandler {
+public interface NkTheme {
     
-    /**
-     * Lista de temas predeterminadas.
-     */
-    public static enum Theme {
+    NkColor.Buffer load(MemoryStack stack);
+    
+    static NkTheme create(Default value) {
+        if (value == null) {
+            throw new NullPointerException("Theme is null.");
+        }
+        return new NkThemeLoader(value);
+    }
+    
+    static enum Default {
         /** Theme: THEME_BLACK|default. */
         THEME_BLACK,
         
@@ -76,21 +81,4 @@ public interface NkThemeHandler {
         /** Theme: THEME_CATPPUCCIN_MOCHA. */
         THEME_CATPPUCCIN_MOCHA
     }
-    
-    /**
-     * Return to one of the default themes
-     * @param theme theme
-     * @return NkThemeHandler
-     */
-    public static NkThemeHandler getInstance(Theme theme) {
-        return new NkDefaultThemeHandler(theme);
-    }
-    
-    /**
-     * Configure the buffer with your theme's colors
-     * 
-     * @param colors NkColor.Buffer
-     * @param stack MemoryStack
-     */
-    void setupColors(NkColor.Buffer colors, MemoryStack stack);
 }

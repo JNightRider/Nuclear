@@ -28,13 +28,12 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
-package org.nrr.nk.test.common;
+package org.nuklear.common;
 
 import org.lwjgl.nuklear.*;
 import org.lwjgl.system.*;
 
-import org.nrr.nk.NkDisplay;
-import org.nrr.nk.NkRender;
+import org.nuklear.*;
 
 import java.nio.*;
 import java.text.*;
@@ -49,11 +48,11 @@ import static org.lwjgl.system.MemoryUtil.*;
  * Source code: https://github.com/LWJGL/lwjgl3/blob/master/modules/samples/src/test/java/org/lwjgl/demo/nuklear/Calculator.java
  * 
  * @author wil
- * @version 1.0.0
- * @since 
+ * @version 1.1.0
+ * @since 1.0.0
  */
-public class Calculator implements NkRender {
-    
+public class Calculator implements NkDrawable {
+
     private static final String NUMS = "789456123";
     private static final String OPS  = "+-*/";
 
@@ -87,7 +86,7 @@ public class Calculator implements NkRender {
     }
     
     @Override
-    public void handle(NkContext ctx, NkDisplay nuklear, float tpf) {
+    public void draw(NkContext ctx, NkDisplay display, float tpf) {
         try (MemoryStack stack = stackPush()) {
             NkRect rect = NkRect.malloc(stack);
             if (nk_begin(ctx, "Calculator", nk_rect(300, 50, 180, 250, rect), NK_WINDOW_BORDER | NK_WINDOW_NO_SCROLLBAR | NK_WINDOW_MOVABLE)) {

@@ -1,8 +1,13 @@
 package org.nuklear;
 
 import com.jme3.app.SimpleApplication;
-import com.jme3.scene.shape.Line;
 import com.jme3.system.AppSettings;
+
+import org.nuklear.common.Calculator;
+import org.nuklear.common.Canvas;
+import org.nuklear.common.Demo;
+
+import static org.nuklear.util.NkUtil.*;
 
 public class Main extends SimpleApplication {
     
@@ -17,17 +22,31 @@ public class Main extends SimpleApplication {
         app.setSettings(settings);
         app.start();
     }
+    
+    NkDisplay display;
 
     @Override
     public void simpleInitApp() {
         flyCam.setEnabled(false);
-//        flyCam.setMoveSpeed(1000);
-        
-        
         NkLayoutMemory layout = NkLayout.builder()
                 .BUFFER_INITIAL_SIZE(1024 * 4)
                 .build();
-        viewPort.addProcessor(new NkDisplay(layout, this));
+        
+        display = new NkDisplay(layout, this);
+        display.newDrawable(new Demo())
+                .newDrawable(new Calculator())
+                .newDrawable(new Canvas())
+                
+                .styleFont(assetManager.loadFont("Interface/Nuklear/Fonts/Roboto-Regular.fnt"), 13)
+                .style(NkTheme.create(NkTheme.Default.THEME_RED));
+        
+        viewPort.addProcessor(display);
+    }
+
+    @Override
+    public void simpleUpdate(float tpf) {
+        Demo demo = display.drawable(Demo.class);
+        viewPort.setBackgroundColor(nk_colorf_to_colorrgba(demo.background()));
     }
     
 }

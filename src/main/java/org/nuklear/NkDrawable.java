@@ -28,47 +28,15 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
-package org.nrr.nk.system;
+package org.nuklear;
+
+import org.lwjgl.nuklear.NkContext;
 
 /**
- * Class responsible for managing an {@code Vertex} group
- * 
+ *
  * @author wil
- * @version 1.0.0
- * @since 1.0.0
  */
-public final class VertexPool extends ObjectPool<Vertex> {
-
-    /**
-     * Constructor of the class <code>VertexPool</code>.
-     */
-    public VertexPool() {
-    }
+public interface NkDrawable {
     
-    /*(non-Javadoc)
-     */
-    @Override
-    protected Vertex create(int capacity) {
-        return new Vertex(capacity);
-    }
-
-    /*(non-Javadoc)
-     */
-    @Override
-    protected boolean validate(Vertex o, int capacity) {
-        if (o == null) {
-            return false;
-        }
-        return capacity <= o.getCapacity();
-    }
-
-    /*(non-Javadoc)
-     */
-    @Override
-    protected void dead(Vertex o) {
-        if (o == null) {
-            return;
-        }
-        o.free();
-    }    
+    void draw(NkContext context, NkDisplay display, float tpf);
 }

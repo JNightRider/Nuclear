@@ -28,34 +28,23 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
-package org.nrr.nk;
+package org.nuklear.util;
+
+import com.jme3.math.ColorRGBA;
+
+import org.lwjgl.nuklear.*;
 
 /**
- * An interface responsible for managing Nuklear's {@code Clipboard}.
  *
  * @author wil
- * @version 1.0.0
- * @since 1.0.0
  */
-public interface NkClipboardHandler {
-    
-    /**
-     * Method responsible for copying data to a memory space.
-     *
-     * @param text copied text
-     * @param len text size
-     */
-    void copy(long text, int len);
-    
-    /**
-     * Method responsible for pasting the previously copied content.
-     *
-     * @param edit text handler
-     */
-    void paste(long edit);
-    
-    /**
-     * Free up memory if possible.
-     */
-    void free();
+public final class NkUtil {
+
+    public static ColorRGBA nk_colorf_to_colorrgba(NkColorf color) {
+        return new ColorRGBA(color.r(), color.g(), color.b(), color.a());
+    }
+
+    public static ColorRGBA nk_color_to_colorrgba(NkColor color) {
+        return ColorRGBA.fromRGBA255(color.r(), color.g(), color.b(), color.a());
+    }
 }
