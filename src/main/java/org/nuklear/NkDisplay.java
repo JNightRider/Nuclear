@@ -30,6 +30,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 package org.nuklear;
 
+import com.jme3.app.Application;
 import com.jme3.asset.AssetManager;
 import com.jme3.font.BitmapFont;
 import com.jme3.input.InputManager;
@@ -46,6 +47,7 @@ import com.jme3.renderer.ViewPort;
 import com.jme3.renderer.queue.RenderQueue;
 import com.jme3.scene.Geometry;
 import com.jme3.scene.VertexBuffer;
+import com.jme3.system.AppSettings;
 import com.jme3.texture.FrameBuffer;
 import com.jme3.texture.Image;
 import com.jme3.texture.Texture;
@@ -93,16 +95,18 @@ public final class NkDisplay implements SceneProcessor {
     
     private final AssetManager assetManager;
     private final InputManager inputManager;
+    private final AppSettings settings;
     private RenderManager renderManager;
     
     private int height;
     
     private boolean initialized;
 
-    public NkDisplay(NkLayoutMemory layoutMemory, AssetManager assetManager, InputManager inputManager) {
+    public NkDisplay(NkLayoutMemory layoutMemory, Application application) {
         this.layoutMemory = layoutMemory;
-        this.assetManager = assetManager;
-        this.inputManager = inputManager;
+        this.assetManager = application.getAssetManager();
+        this.inputManager = application.getInputManager();
+        this.settings = application.getSettings();
     }
 
     @Override
@@ -143,9 +147,10 @@ public final class NkDisplay implements SceneProcessor {
     private void setupContext() {
         nk_buffer_init(cmds, layoutMemory.ALLOCATOR(), layoutMemory.LAYOUT().BUFFER_INITIAL_SIZE());
         {
-            Material mat = new Material(assetManager, "Common/MatDefs/Misc/Unshaded.j3md");
+            Material mat = new Material(assetManager, "MatDefs/Nuklear/NkGui.j3md");
             mat.setTransparent(true);
-            mat.setBoolean("VertexColor", true);
+            /*mat.setBoolean("VertexColor", true);*/
+            mat.setBoolean("GammaCorrection", settings.isGammaCorrection());
             mat.getAdditionalRenderState().setBlendMode(RenderState.BlendMode.Alpha);
             mat.getAdditionalRenderState().setFaceCullMode(RenderState.FaceCullMode.Off);
             mat.getAdditionalRenderState().setDepthTest(false);
@@ -186,7 +191,7 @@ public final class NkDisplay implements SceneProcessor {
         font = NkBitmapFont.create(bitmapFont)
                 .size(size)
                 .page(page);
-        nk_style_set_font(context, font.getUserFont());
+        nk_style_set_font(context, font.updateSize().updatePage().getUserFont());
     }
     
     @Override
@@ -263,6 +268,7 @@ public final class NkDisplay implements SceneProcessor {
     @Override
     public void postQueue(RenderQueue queue) {
         Camera camera = viewPort.getCamera();
+        renderManager.getRenderer().setMainFrameBufferSrgb(false);
         renderManager.setCamera(camera, true);
 
         render(NK_ANTI_ALIASING_ON);
@@ -295,6 +301,8 @@ public final class NkDisplay implements SceneProcessor {
         
         // convert from command queue into draw list and draw to screen
         NkMesh mesh = (NkMesh) drawable.getMesh();
+        mesh.updateVertex();
+        
         Material mat = drawable.getMaterial();
         Renderer renderer = renderManager.getRenderer();
         
@@ -303,20 +311,24 @@ public final class NkDisplay implements SceneProcessor {
             if (cmd.elem_count() == 0) {
                 continue;
             }
-            
-            mesh.updateVertex(offset, cmd.elem_count());
-            mat.setTexture("ColorMap", NkGlobals.getInstance().findTexture(cmd.texture().id()));
-            
+
+            mat.setTexture(
+                    "ColorMap",
+                    NkGlobals.getInstance()
+                                    .findTexture(cmd.texture().id())
+            );
+            mesh.updateElements(offset, cmd.elem_count());
             drawable.setMesh(mesh);
             drawable.setMaterial(mat);
             renderManager.renderGeometry(drawable);
-            
+
             renderer.setClipRect(
                 (int)(cmd.clip_rect().x()),
                 (int)((height - (int)(cmd.clip_rect().y() + cmd.clip_rect().h()))),
                 (int)(cmd.clip_rect().w()),
                 (int)(cmd.clip_rect().h())
             );
+
             offset += cmd.elem_count();
         }
 
@@ -324,7 +336,6 @@ public final class NkDisplay implements SceneProcessor {
         nk_buffer_clear(cmds);
         
         renderer.clearClipRect();
-//        System.out.println("---------------------");
     }
     
     @Override

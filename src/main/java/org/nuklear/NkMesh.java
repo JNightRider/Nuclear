@@ -34,6 +34,7 @@ import com.jme3.scene.Mesh;
 import com.jme3.scene.VertexBuffer;
 import com.jme3.util.BufferUtils;
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.nio.ShortBuffer;
 
@@ -81,7 +82,6 @@ public class NkMesh extends Mesh {
         uv.setStride(SIZEOF);
         uv.setOffset(TEXCOORD);
         uv.updateData(null);
-        uv.setNormalized(true);
         setBuffer(uv);
         
         VertexBuffer col = new VertexBuffer(VertexBuffer.Type.Color);
@@ -101,22 +101,21 @@ public class NkMesh extends Mesh {
         setBuffer(vbo);
     }
     
-    public void updateVertex(int offset, int count) {
+    public void updateVertex() {
         VertexBuffer vbo = getBuffer(VertexBuffer.Type.InterleavedData);
-        if (vbo.getData() != memory.vertices()) {
-            vbo.updateData(memory.vertices());            
+        ByteBuffer buffer = (ByteBuffer) vbo.getData();
+        if (buffer != memory.vertices()) {
+            buffer = memory.vertices(); 
         }
-        vbo.updateData(vbo.getData());
-        
+        vbo.updateData(buffer);
+    }
+    
+    public void updateElements(int offset, int count) {
         VertexBuffer indx = getBuffer(VertexBuffer.Type.Index);
-        ShortBuffer buffer = (ShortBuffer) indx.getData();
+        ShortBuffer buffer = memory.elements().asShortBuffer();
         buffer.position(offset);
         buffer.limit(offset +  count);
-        indx.updateData(buffer);
-        
-//        updateBound();
-
-       
+        indx.updateData(buffer.slice());
     }
 
     @Override

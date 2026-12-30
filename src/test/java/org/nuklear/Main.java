@@ -11,6 +11,8 @@ public class Main extends SimpleApplication {
         
         AppSettings settings = new AppSettings(true);
         settings.setResolution(1024, 756);
+        settings.setGammaCorrection(true);
+        settings.setRenderer(AppSettings.LWJGL_OPENGL45);
         
         app.setSettings(settings);
         app.start();
@@ -25,7 +27,7 @@ public class Main extends SimpleApplication {
         NkLayoutMemory layout = NkLayout.builder()
                 .BUFFER_INITIAL_SIZE(1024 * 4)
                 .build();
-        viewPort.addProcessor(new NkDisplay(layout, assetManager, inputManager));
+        viewPort.addProcessor(new NkDisplay(layout, this));
     }
     
 }

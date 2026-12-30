@@ -70,7 +70,8 @@ public final class NkPreRenderer {
             return texture;
         }
         material.setTexture("ColorMap", texture);
-        renderManager.preloadScene(geometry);
+        geometry.setMaterial(material);
+        renderManager.renderGeometry(geometry);
         return texture;
     }
 }

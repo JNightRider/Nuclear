@@ -47,7 +47,7 @@ public class NkBitmapFont implements NkDestroy {
     private NkUserFont userFont;
     
     private float size;
-    private float scale;
+    private float scale = 1.0f;
     private int page;
 
     protected NkBitmapFont(String name) {
@@ -61,12 +61,12 @@ public class NkBitmapFont implements NkDestroy {
 
     public NkBitmapFont size(float value) {
         this.size = value;
-        return updateSize();
+        return this;
     }
 
     public NkBitmapFont page(int value) {
         this.page = value;
-        return updatePage();
+        return this;
     }
 
     public float size() {
@@ -119,7 +119,7 @@ public class NkBitmapFont implements NkDestroy {
         }
     });
 
-    private NkBitmapFont updateSize() {
+    NkBitmapFont updateSize() {
         scale = size() / font.getCharSet().getRenderedSize();
         userFont.width(textWidthCallback)
                 .height(font.getCharSet().getLineHeight() * scale)
@@ -127,7 +127,7 @@ public class NkBitmapFont implements NkDestroy {
         return this;
     }
     
-    private NkBitmapFont updatePage() {
+    NkBitmapFont updatePage() {
         NkHandle handle = userFont.texture();
         if (handle != null && handle.id() != NULL) {
             NkGlobals.getInstance().genDeleteTexture(handle.id());
