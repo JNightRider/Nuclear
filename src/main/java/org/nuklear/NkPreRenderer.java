@@ -28,47 +28,50 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
-package org.nrr.nk.system;
+package org.nuklear;
+
+import com.jme3.asset.AssetManager;
+import com.jme3.material.Material;
+import com.jme3.renderer.RenderManager;
+import com.jme3.scene.Geometry;
+import com.jme3.scene.shape.Quad;
+import com.jme3.texture.Image;
+import com.jme3.texture.Texture;
+import com.jme3.util.NativeObject;
 
 /**
- * Class responsible for managing an {@code Vertex} group
- * 
+ *
  * @author wil
- * @version 1.0.0
- * @since 1.0.0
  */
-public final class VertexPool extends ObjectPool<Vertex> {
+public final class NkPreRenderer {
+    
+    private final RenderManager renderManager;
 
-    /**
-     * Constructor of the class <code>VertexPool</code>.
-     */
-    public VertexPool() {
+    private final Geometry geometry;
+    private final Material material;
+    
+    public NkPreRenderer(RenderManager renderManager, AssetManager assetManager) {
+        this.renderManager = renderManager;
+        {
+            geometry = new Geometry("NkPreRenderer", new Quad(1, 1));
+            material = new Material(assetManager, "Common/MatDefs/Misc/Unshaded.j3md");
+            geometry.setMaterial(material);
+        }
+    }
+
+    public void delete(Texture texture) {
+        Image image = texture.getImage();
+        renderManager.getRenderer().deleteImage(image);
     }
     
-    /*(non-Javadoc)
-     */
-    @Override
-    protected Vertex create(int capacity) {
-        return new Vertex(capacity);
-    }
-
-    /*(non-Javadoc)
-     */
-    @Override
-    protected boolean validate(Vertex o, int capacity) {
-        if (o == null) {
-            return false;
+    public Texture texture(Texture texture) {
+        Image image = texture.getImage();
+        if (image.getId() != NativeObject.INVALID_ID) {
+            return texture;
         }
-        return capacity <= o.getCapacity();
+        material.setTexture("ColorMap", texture);
+        geometry.setMaterial(material);
+        renderManager.renderGeometry(geometry);
+        return texture;
     }
-
-    /*(non-Javadoc)
-     */
-    @Override
-    protected void dead(Vertex o) {
-        if (o == null) {
-            return;
-        }
-        o.free();
-    }    
 }

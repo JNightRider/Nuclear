@@ -28,73 +28,57 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
-package org.nrr.nk;
+package org.nuklear;
 
-import java.nio.ByteBuffer;
-
-import static org.lwjgl.nuklear.Nuklear.*;
-import static org.lwjgl.system.MemoryUtil.*;
+import org.lwjgl.nuklear.*;
 
 /**
- * Class responsible for implementing a default {@code NkClipboardHandler}.
- * 
+ * Class responsible for managing the configuration of buffer options used by Nuklear.
+ *
  * @author wil
  * @version 1.0.0
- * @since 1.0.0
+ * @since 2.0.0
  */
-public class NkDefaultClipboardHandler implements NkClipboardHandler {
-    
-    /** Single instance. */
-    private static NkDefaultClipboardHandler NK_CLIPBOARD = null;
-    
+public final class NkLayout {
+
     /**
-     * Returns an instance of an {@code NkClipboardHandler}.
-     *
-     * @return NkClipboardHandler
+     * The size of the initial internal buffer that Nuklear will use to manage its vertices
+     * 
+     * @see Nuklear#nk_buffer_init(NkBuffer, NkAllocator, long)
      */
-    public static NkClipboardHandler getInstance() {
-        if (NkDefaultClipboardHandler.NK_CLIPBOARD == null) {
-            NkDefaultClipboardHandler.NK_CLIPBOARD = new NkDefaultClipboardHandler();
-        }
-        return NkDefaultClipboardHandler.NK_CLIPBOARD;
-    }
-
-    /** memory. */
-    private ByteBuffer buffer;
-    /** Constructor of the class <code>NkDefaultClipboardHandler</code>. */
-    private NkDefaultClipboardHandler() {}    
+    private int bufferInitialSize = 4 * 1024;
     
-    /*(non-Javadoc)
-     */
-    @Override
-    public void copy(long text, int len) {
-        if (len == 0) {
-            return;
-        }
+    private int maxVertexBuffer = 512 * 1024;
+    
+    private int maxElementBuffer = 128 * 1024;
 
-        buffer = memAlloc(len);
-        memCopy(text, memAddress(buffer), len);
-    }
-
-    /*(non-Javadoc)
+    /**
+     * Create a new object of the {@link NkLayout} class to set configuration values.
+     *
+     * @return new {@code NkLayout}
      */
-    @Override
-    public void paste(long edit) {
-        if (buffer == null) {
-            return;
-        }
-        
-        nnk_textedit_paste(edit, memAddress(buffer), buffer.capacity());
-    }
+    public static NkLayout builder() { return new NkLayout(); }
 
-    /*(non-Javadoc)
+    /**
+     * Sets the value of {@link #bufferInitialSize}
+     *
+     * @param value the value
+     * @return this {@code NkLayout}
      */
-    @Override
-    public void free() {
-        if (buffer == null)
-            return;
-        
-        memFree(buffer);
-        buffer = null;
+    public NkLayout BUFFER_INITIAL_SIZE(int value) { bufferInitialSize = value; return this; }
+
+    /**
+     * Returns the value of {@link #bufferInitialSize}
+     *
+     * @return the value
+     */
+    public int BUFFER_INITIAL_SIZE() { return bufferInitialSize; }
+    
+    public int MAX_VERTEX_BUFFER() { return maxVertexBuffer; }
+    
+    public int MAX_ELEMENT_BUFFER() { return maxElementBuffer; }
+    
+    public NkLayoutMemory build() {
+        return new NkLayoutMemory(this);
     }
 }

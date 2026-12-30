@@ -28,26 +28,15 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
-package org.nrr.nk;
+package org.nuklear;
 
 import org.lwjgl.nuklear.NkContext;
 
 /**
- * An interface responsible for providing a graphical interface representation 
- * mechanism with Nuklear.
  *
  * @author wil
- * @version 1.0.0
- * @since 1.0.0
  */
-public interface NkRender {
+public interface NkDrawable {
     
-    /**
-     * This is where the user interface components are designed and represented.
-     *
-     * @param ctx NkContext
-     * @param display NkDisplay
-     * @param tpf float
-     */
-    void handle(NkContext ctx, NkDisplay display, float tpf);
+    void draw(NkContext context, NkDisplay display, float tpf);
 }

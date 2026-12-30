@@ -28,14 +28,12 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
-package org.nrr.nk.test.common;
+package org.nuklear.common;
 
 import org.lwjgl.*;
 import org.lwjgl.nuklear.*;
-import org.lwjgl.system.*;
 
-import org.nrr.nk.NkDisplay;
-import org.nrr.nk.NkRender;
+import org.nuklear.*;
 
 import java.nio.*;
 
@@ -48,10 +46,10 @@ import static org.lwjgl.system.MemoryStack.*;
  * Source code: https://github.com/LWJGL/lwjgl3/blob/master/modules/samples/src/test/java/org/lwjgl/demo/nuklear/Demo.java
  * 
  * @author wil
- * @version 1.0.0
- * @since 
+ * @version 1.1.0
+ * @since 1.0.0
  */
-public class Demo implements NkRender {
+public class Demo implements NkDrawable {
     
     private static final int EASY = 0;
     private static final int HARD = 1;
@@ -66,11 +64,11 @@ public class Demo implements NkRender {
 
     private final IntBuffer compression = BufferUtils.createIntBuffer(1).put(0, 20);
     public Demo() {}
-    
+
     @Override
-    public void handle(NkContext ctx, NkDisplay nuklear, float tpf) {
-        try (MemoryStack stack = stackPush()) {
-            NkRect rect = NkRect.malloc(stack);
+    public void draw(NkContext ctx, NkDisplay display, float tpf) {
+        try (var stack = stackPush()) {
+            var rect = NkRect.malloc(stack);
 
             if (nk_begin(
                 ctx,
@@ -113,7 +111,7 @@ public class Demo implements NkRender {
         }
     }
 
-    public NkColorf getBackground() {
+    public NkColorf background() {
         return background;
     }
 }

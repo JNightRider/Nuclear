@@ -28,13 +28,12 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
-package org.nrr.nk.test.common;
+package org.nuklear.common;
 
 import org.lwjgl.nuklear.*;
 import org.lwjgl.system.*;
 
-import org.nrr.nk.NkDisplay;
-import org.nrr.nk.NkRender;
+import org.nuklear.*;
 
 import static org.lwjgl.nuklear.Nuklear.*;
 import static org.lwjgl.system.MemoryStack.*;
@@ -45,11 +44,11 @@ import static org.lwjgl.system.MemoryStack.*;
  * Source code: https://github.com/Immediate-Mode-UI/Nuklear/blob/master/demo/common/canvas.c
  * 
  * @author wil
- * @version 1.0.0
+ * @version 1.1.0
  * @since 1.0.0
  */
-public class Canvas implements NkRender {
-    
+public class Canvas implements NkDrawable {
+
     class NkCanvas {
         private NkCommandBuffer painter;
         private NkVec2 item_spacing;
@@ -108,7 +107,7 @@ public class Canvas implements NkRender {
         try (MemoryStack stack = stackPush()) {
             NkCanvas canvas = new NkCanvas();
             if (canvas_begin(stack, ctx, canvas, NK_WINDOW_BORDER|NK_WINDOW_MOVABLE|NK_WINDOW_SCALABLE|
-                NK_WINDOW_CLOSABLE|NK_WINDOW_MINIMIZABLE|NK_WINDOW_TITLE, 10, 10, 500, 550, nk_rgb(250,250,25, NkColor.malloc(stack))))
+                NK_WINDOW_CLOSABLE|NK_WINDOW_MINIMIZABLE|NK_WINDOW_TITLE, 500, 50, 500, 550, nk_rgb(250,250,25, NkColor.malloc(stack))))
             {
                 float x = canvas.painter.clip().x(), y = canvas.painter.clip().y();
 
@@ -163,7 +162,7 @@ public class Canvas implements NkRender {
     }
 
     @Override
-    public void handle(NkContext ctx, NkDisplay display, float tpf) {
+    public void draw(NkContext ctx, NkDisplay display, float tpf) {
         canvas(ctx);
     }
 }

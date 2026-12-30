@@ -2,8 +2,8 @@
 
 [versions]
 
-lwjgl3        = "3.3.6"
-jmonkeyengine = "3.9.0-stable"
+lwjgl3        = "3.4.3"
+jmonkeyengine = "3.10.0-stable"
 
 [libraries]
 

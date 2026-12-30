@@ -28,25 +28,15 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
-package org.nrr.nk;
+package org.nuklear;
 
-import com.jme3.input.InputManager;
-import com.jme3.input.KeyInput;
-import com.jme3.input.MouseInput;
-import com.jme3.input.RawInputListener;
-import com.jme3.input.event.JoyAxisEvent;
-import com.jme3.input.event.JoyButtonEvent;
-import com.jme3.input.event.KeyInputEvent;
-import com.jme3.input.event.MouseButtonEvent;
-import com.jme3.input.event.MouseMotionEvent;
-import com.jme3.input.event.TouchEvent;
+import com.jme3.input.*;
+import com.jme3.input.event.*;
+
 import com.jme3.math.Vector2f;
 
-import org.lwjgl.nuklear.NkContext;
-import org.lwjgl.nuklear.NkMouse;
-import org.lwjgl.nuklear.NkVec2;
+import org.lwjgl.nuklear.*;
 
-import org.lwjgl.system.MemoryStack;
 import static org.lwjgl.nuklear.Nuklear.*;
 import static org.lwjgl.system.MemoryStack.*;
 
@@ -151,7 +141,7 @@ public class NkInputListener implements RawInputListener {
         y = height - evt.getY();
         
         nk_input_motion(ctx, x, y);
-        try (MemoryStack stack = stackPush()) {
+        try (var stack = stackPush()) {
             NkVec2 scroll = NkVec2.malloc(stack)
                 .x((float)0)
                 .y((float) wheel);

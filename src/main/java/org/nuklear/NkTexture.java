@@ -28,69 +28,69 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
-package org.nrr.nk;
+package org.nuklear;
 
-import org.lwjgl.nuklear.NkColor;
-import org.lwjgl.system.MemoryStack;
+import com.jme3.asset.*;
+import com.jme3.texture.*;
+
+import java.util.function.Consumer;
+
+import org.lwjgl.nuklear.*;
 
 /**
- * Interface responsible for managing a custom or default theme.
- * 
+ *
  * @author wil
- * @version 1.0.0
- * @since 1.0.0
  */
-public interface NkThemeHandler {
+public interface NkTexture<T extends Texture> extends Consumer<NkHandle>, NkDestroy {
+
+    @Override
+    public default void accept(NkHandle handle) {
+        if (handle == null) {
+            throw new NullPointerException("NkHandle is null");
+        }
+        T texture = texture();
+        if (texture == null) {
+            return;
+        }
+        Image image = texture.getImage();
+        if (image != null) {
+            handle.id(image.getId());
+        }
+    }
+
+    T texture();
     
-    /**
-     * Lista de temas predeterminadas.
-     */
-    public static enum Theme {
-        /** Theme: THEME_BLACK|default. */
-        THEME_BLACK,
-        
-        /** Theme: THEME_WHITE. */
-        THEME_WHITE,
-        
-        /** Theme: THEME_RED. */
-        THEME_RED,
-        
-        /** Theme: THEME_BLUE. */
-        THEME_BLUE,
-        
-        /** Theme: THEME_DARK. */
-        THEME_DARK,
-        
-        /** Theme: THEME_DRACULA. */
-        THEME_DRACULA,
-        
-        /** Theme: THEME_CATPPUCCIN_LATTE. */
-        THEME_CATPPUCCIN_LATTE,
-        
-        /** Theme: THEME_CATPPUCCIN_FRAPPE. */
-        THEME_CATPPUCCIN_FRAPPE,
-        
-        /** Theme: THEME_CATPPUCCIN_MACCHIATO. */
-        THEME_CATPPUCCIN_MACCHIATO,
-        
-        /** Theme: THEME_CATPPUCCIN_MOCHA. */
-        THEME_CATPPUCCIN_MOCHA
+    public static NkTexture<Texture> create(Texture texture) {
+        return new Default(texture);
     }
     
-    /**
-     * Return to one of the default themes
-     * @param theme theme
-     * @return NkThemeHandler
-     */
-    public static NkThemeHandler getInstance(Theme theme) {
-        return new NkDefaultThemeHandler(theme);
+    public static NkTexture<Texture> create(String name) {
+        return new Default(NkGlobals.getInstance().getAssetManager(), name);
     }
     
-    /**
-     * Configure the buffer with your theme's colors
-     * 
-     * @param colors NkColor.Buffer
-     * @param stack MemoryStack
-     */
-    void setupColors(NkColor.Buffer colors, MemoryStack stack);
+    static final class Default implements NkTexture<Texture> {
+
+        private Texture texture;
+        
+        protected Default(AssetManager assetManager, String name) {
+            this(assetManager.loadTexture(name));
+        }
+
+        protected Default(Texture texture) {
+            this.texture = texture;
+        }
+
+        @Override
+        public Texture texture() {
+            return NkGlobals.getInstance()
+                            .genTextures(texture);
+        }
+
+        @Override
+        public void free() {
+            NkGlobals.getInstance()
+                    .genDeleteTexture(texture);
+            texture = null;
+        }
+    }
 }

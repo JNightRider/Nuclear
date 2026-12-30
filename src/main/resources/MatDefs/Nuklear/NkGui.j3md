@@ -1,0 +1,23 @@
+MaterialDef NkGui {
+
+    MaterialParameters {
+        Texture2D ColorMap
+        Boolean GammaCorrection
+    }
+
+    Technique {
+        VertexShader    GLSL310 GLSL300 GLSL150 GLSL100 : MatDefs/Nuklear/NkGui.vert
+        FragmentShader  GLSL310 GLSL300 GLSL150 GLSL100 : MatDefs/Nuklear/NkGui.frag
+
+        WorldParameters {
+            WorldViewProjectionMatrix
+        }
+
+        RenderState {
+            FaceCull Off
+            DepthTest Off
+            DepthWrite Off
+            Blend Alpha
+        }
+    }
+}
